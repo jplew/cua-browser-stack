@@ -1,0 +1,30 @@
+services:
+  browser:
+    build: .
+    container_name: cua-browser
+    restart: unless-stopped
+    ports:
+      - "6080:6080"   # noVNC web UI
+      - "5900:5900"   # VNC direct
+    volumes:
+      - chrome-profile:/home/agent/browser-profile
+    environment:
+      - CHROME_START_URL=https://chatgpt.com
+      # - CHROME_EXTRA_FLAGS=--proxy-server=...
+    # Resource limits (adjust for your hardware)
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+    # Health check from Dockerfile
+    healthcheck:
+      test: ["CMD", "xdpyinfo", "-display", ":99"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  chrome-profile:
+    driver: local
